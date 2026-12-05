@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * LearnPath design tokens (dark only).
+ * Contrast notes (WCAG AA = 4.5:1 for normal text):
+ * - foreground-muted passes on background (4.9) and surface (4.55) only.
+ *   On elevated/subtle surfaces use foreground-secondary instead.
+ * - Text on accent backgrounds must use accent-foreground (5.9:1); white is 3.3:1.
+ */
+@theme {
+  --color-background: #0b0f14;
+  --color-surface: #111821;
+  --color-elevated: #17212b;
+  --color-subtle: #1d2935;
+
+  --color-foreground: #f3f6fa;
+  --color-foreground-secondary: #a5b1be;
+  --color-foreground-muted: #748293;
+
+  --color-border: #263342;
+
+  --color-accent: #8b7cff;
+  --color-accent-hover: #a095ff;
+  --color-accent-foreground: #0b0f14;
+
+  --color-success: #39c98a;
+  --color-warning: #f2b766;
+  --color-danger: #f07178;
+
+  --radius-md: 0.5rem; /* 8px */
+  --radius-lg: 0.75rem; /* 12px */
+  --radius-xl: 0.875rem; /* 14px */
+
+  --default-transition-duration: 180ms;
 }
 
+/* Font variables are set on <html> by next/font in layout.tsx. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+  }
+
+  /* Tailwind v4 defaults borders to currentColor; use the token instead. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background-color: var(--color-background);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
