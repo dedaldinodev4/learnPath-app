@@ -1,10 +1,17 @@
 import type {
   Course,
+  LearningPath,
+  LearningPathStage,
   Lesson,
   LessonContentBlock,
   LessonContentType,
   Module,
 } from "@/domain/types";
+
+/** Course IDs are derived from slugs so paths can reference courses by slug. */
+export function courseIdFromSlug(slug: string): string {
+  return `course-${slug}`;
+}
 
 /** Authoring shapes: IDs, order, and totals are derived by buildCourse, not typed by hand. */
 export interface LessonSpec {
@@ -38,7 +45,7 @@ export interface BuiltCourse {
  */
 export function buildCourse(spec: CourseSpec): BuiltCourse {
   const { modules: moduleSpecs, ...courseFields } = spec;
-  const courseId = `course-${spec.slug}`;
+  const courseId = courseIdFromSlug(spec.slug);
   const modules: Module[] = [];
   const lessons: Lesson[] = [];
 
@@ -79,4 +86,63 @@ export function buildCourse(spec: CourseSpec): BuiltCourse {
   };
 
   return { course, modules, lessons };
+}
+
+export interface StageSpec {
+  title: string;
+  description: string;
+  /** Course slugs in the order they should be taken. */
+  courseSlugs: readonly string[];
+}
+
+export interface PathSpec
+  extends Pick<LearningPath, "slug" | "title" | "description" | "level"> {
+  stages: readonly StageSpec[];
+}
+
+export interface BuiltPath {
+  path: LearningPath;
+  stages: LearningPathStage[];
+}
+
+/**
+ * Turns a path spec into linked entities with deterministic IDs:
+ * path-<slug> and path-<slug>-stage-<n>. Path minutes are derived from its courses;
+ * an unknown course slug counts as 0 minutes and is reported by validateCatalog.
+ */
+export function buildPath(
+  spec: PathSpec,
+  courses: readonly Course[],
+): BuiltPath {
+  const pathId = `path-${spec.slug}`;
+  const minutesByCourseId = new Map(
+    courses.map((course) => [course.id, course.estimatedMinutes]),
+  );
+
+  const stages: LearningPathStage[] = spec.stages.map((stageSpec, index) => ({
+    id: `${pathId}-stage-${index + 1}`,
+    pathId,
+    title: stageSpec.title,
+    description: stageSpec.description,
+    courseIds: stageSpec.courseSlugs.map(courseIdFromSlug),
+    order: index + 1,
+  }));
+
+  const uniqueCourseIds = new Set(stages.flatMap((stage) => stage.courseIds));
+  let estimatedMinutes = 0;
+  for (const courseId of uniqueCourseIds) {
+    estimatedMinutes += minutesByCourseId.get(courseId) ?? 0;
+  }
+
+  const path: LearningPath = {
+    id: pathId,
+    slug: spec.slug,
+    title: spec.title,
+    description: spec.description,
+    level: spec.level,
+    estimatedMinutes,
+    stageIds: stages.map((stage) => stage.id),
+  };
+
+  return { path, stages };
 }

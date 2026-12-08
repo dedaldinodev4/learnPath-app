@@ -101,3 +101,45 @@ export function getCourseLessonIds(
 ): LessonId[] {
   return getCourseLessons(index, course).map((lesson) => lesson.id);
 }
+
+export function getPathBySlug(
+  index: CatalogIndex,
+  slug: string,
+): LearningPath | undefined {
+  return index.pathBySlug.get(slug);
+}
+
+/** A path's stages in order. */
+export function getPathStages(
+  index: CatalogIndex,
+  path: LearningPath,
+): LearningPathStage[] {
+  return resolveInOrder(path.stageIds, index.stageById);
+}
+
+export function getStageCourses(
+  index: CatalogIndex,
+  stage: LearningPathStage,
+): Course[] {
+  return resolveInOrder(stage.courseIds, index.courseById);
+}
+
+/** Every course in a path, in the order a learner should take them. */
+export function getPathCourses(
+  index: CatalogIndex,
+  path: LearningPath,
+): Course[] {
+  return getPathStages(index, path).flatMap((stage) =>
+    getStageCourses(index, stage),
+  );
+}
+
+/** Every lesson in a path, in order. Feed this to calculateProgress for path progress. */
+export function getPathLessonIds(
+  index: CatalogIndex,
+  path: LearningPath,
+): LessonId[] {
+  return getPathCourses(index, path).flatMap((course) =>
+    getCourseLessonIds(index, course),
+  );
+}
