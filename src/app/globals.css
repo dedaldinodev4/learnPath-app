@@ -45,11 +45,16 @@
     color-scheme: dark;
   }
 
-  /* Tailwind v4 defaults borders to currentColor; use the token instead. */
+  /*
+   * Tailwind v4 defaults borders to currentColor; use the token instead.
+   * outline-color is set up front too: transition-colors animates it, so without a
+   * constant value the focus ring would fade in from white on every control.
+   */
   *,
   ::before,
   ::after {
     border-color: var(--color-border);
+    outline-color: var(--color-accent);
   }
 
   html {
