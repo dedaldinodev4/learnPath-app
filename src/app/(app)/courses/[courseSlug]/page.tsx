@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 
 import { CourseCurriculum } from "@/features/courses/components/course-curriculum";
+import { EnrollmentPanel } from "@/features/courses/components/enrollment-panel";
 import { CategoryIcon } from "@/features/courses/components/category-icon";
+
 import { DIFFICULTY_LABELS } from "@/features/explore/utils/labels";
 
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +18,6 @@ import { catalog, catalogIndex } from "@/data/catalog";
 import { getCourseBySlug } from "@/domain/catalog";
 import { getCourseCurriculum } from "@/domain/curriculum";
 import { formatDuration, pluralize } from "@/lib/format";
-
 
 export function generateStaticParams() {
   return catalog.courses.map((course) => ({ courseSlug: course.slug }));
@@ -32,18 +33,15 @@ export async function generateMetadata({
     : { title: "Course not found" };
 }
 
-export default async function CoursePage({ params }: PageProps<"/courses/[courseSlug]">) {
+export default function CoursePage({ params }: PageProps<"/courses/[courseSlug]">) {
   return (
-    <>
-      <Suspense fallback={<CourseSkeleton />}>
-        <CourseContent params={params} />
-      </Suspense>
-    </>
+    <Suspense fallback={<CoursePageSkeleton />}>
+      <CourseContent params={params} />
+    </Suspense>
   );
 }
 
-
-export async function CourseContent({ params }: { params: Promise<{ courseSlug: string }> }) {
+async function CourseContent({ params }: { params: Promise<{ courseSlug: string }> }) {
   const { courseSlug } = await params;
   const course = getCourseBySlug(catalogIndex, courseSlug);
   if (!course) notFound();
@@ -134,6 +132,11 @@ export async function CourseContent({ params }: { params: Promise<{ courseSlug: 
         </div>
 
         <aside className="flex flex-col gap-6 self-start lg:sticky lg:top-8">
+          <EnrollmentPanel
+            courseId={course.id}
+            courseTitle={course.title}
+            lessonIds={curriculum.flatMap((entry) => entry.lessons.map((lesson) => lesson.id))}
+          />
           <Card>
             <h2 className="text-base font-semibold">At a glance</h2>
             <dl className="mt-4 flex flex-col gap-3 text-sm">
@@ -157,18 +160,22 @@ export async function CourseContent({ params }: { params: Promise<{ courseSlug: 
   );
 }
 
-function CourseSkeleton() {
+function CoursePageSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-32 w-full" />
+    <div aria-busy="true" className="flex flex-col gap-8">
+      <Skeleton className="h-5 w-48" />
+      <div className="flex max-w-3xl flex-col gap-4">
+        <Skeleton className="h-10 w-10" />
+        <Skeleton className="h-9 w-2/3" />
+        <Skeleton className="h-6 w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-64 w-full rounded-xl" />
-        ))}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+        <Skeleton className="h-56 w-full rounded-xl" />
       </div>
     </div>
   );
