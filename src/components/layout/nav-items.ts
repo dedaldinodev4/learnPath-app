@@ -24,7 +24,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, available: true },
-  { label: "Explore", href: "/explore", icon: Compass, available: false, alsoActiveFor: ["/courses"] },
+  { label: "Explore", href: "/explore", icon: Compass, available: true, alsoActiveFor: ["/courses"] },
   { label: "My Learning", href: "/my-learning", icon: BookOpen, available: false, alsoActiveFor: ["/learn"] },
   { label: "Paths", href: "/paths", icon: Route, available: false },
   { label: "Progress", href: "/progress", icon: ChartColumn, available: false },
