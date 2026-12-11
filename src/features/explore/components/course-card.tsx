@@ -1,12 +1,5 @@
-import {
-  BookOpen,
-  Briefcase,
-  ChartNoAxesCombined,
-  Code,
-  ListChecks,
-  Palette,
-  type LucideIcon,
-} from "lucide-react";
+import Link from "next/link";
+import { CategoryIcon } from "@/features/courses/components/category-icon";
 
 import { Badge } from "@/components/ui/badge";
 import { CardTitle } from "@/components/ui/card";
@@ -16,13 +9,6 @@ import type { Course } from "@/domain/types";
 
 import { DIFFICULTY_LABELS } from "../utils/labels";
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  "software-development": Code,
-  "data-ai": ChartNoAxesCombined,
-  design: Palette,
-  business: Briefcase,
-  productivity: ListChecks,
-};
 
 interface CourseCardProps {
   course: Course;
@@ -32,17 +18,23 @@ interface CourseCardProps {
 
 
 export function CourseCard({ course, categoryName, lessonCount }: CourseCardProps) {
-  const Icon = CATEGORY_ICONS[course.categoryId] ?? BookOpen;
-
   return (
-    <div className="flex h-full flex-col gap-4 overflow-hidden rounded-xl border bg-surface">
+    // Not <Card>: this layout needs an edge-to-edge cover, and Card's padding cannot be overridden.
+    <div className="relative flex h-full flex-col gap-4 overflow-hidden rounded-xl border bg-surface transition-colors hover:border-foreground-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
       <div className="flex h-24 items-center justify-center bg-elevated text-foreground-secondary">
-        <Icon className="size-8" aria-hidden="true" />
+        <CategoryIcon categoryId={course.categoryId} className="size-8" />
       </div>
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-medium text-foreground-secondary">{categoryName}</p>
-          <CardTitle as="h3">{course.title}</CardTitle>
+          <CardTitle as="h3">
+            <Link
+              href={`/courses/${course.slug}`}
+              className="after:absolute after:inset-0 focus-visible:outline-none"
+            >
+              {course.title}
+            </Link>
+          </CardTitle>
           <p className="text-sm text-foreground-secondary">{course.shortDescription}</p>
         </div>
         <div className="mt-auto flex flex-col gap-3">
