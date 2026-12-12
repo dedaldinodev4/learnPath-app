@@ -127,13 +127,14 @@ async function CourseContent({ params }: { params: Promise<{ courseSlug: string 
 
           <section aria-labelledby="curriculum-heading" className="flex flex-col gap-4">
             <h2 id="curriculum-heading" className="text-xl font-semibold">Curriculum</h2>
-            <CourseCurriculum modules={curriculum} />
+            <CourseCurriculum modules={curriculum} courseSlug={course.slug} />
           </section>
         </div>
 
         <aside className="flex flex-col gap-6 self-start lg:sticky lg:top-8">
           <EnrollmentPanel
             courseId={course.id}
+            courseSlug={course.slug}
             courseTitle={course.title}
             lessonIds={curriculum.flatMap((entry) => entry.lessons.map((lesson) => lesson.id))}
           />

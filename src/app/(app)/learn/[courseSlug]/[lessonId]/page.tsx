@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { catalog, catalogIndex } from "@/data/catalog";
 import { getCourseBySlug } from "@/domain/catalog";
 import { getCourseCurriculum } from "@/domain/curriculum";
+import { routes } from "@/lib/routes";
 import { formatDuration } from "@/lib/format";
 
 /** The lesson only counts when it belongs to the course named in the URL. */
@@ -75,7 +76,7 @@ async function LessonContentPage({
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-foreground-secondary">
           <li>
-            <Link href={`/courses/${course.slug}`} className="rounded-md underline-offset-4 hover:text-foreground hover:underline">
+            <Link href={routes.course(course.slug)} className="rounded-md underline-offset-4 hover:text-foreground hover:underline">
               {course.title}
             </Link>
           </li>

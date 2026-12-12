@@ -22,6 +22,7 @@ import {
   getStageCourses,
 } from "@/domain/catalog";
 import { formatDuration, pluralize } from "@/lib/format";
+import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
   return catalog.paths.map((path) => ({ pathSlug: path.slug }));
@@ -114,7 +115,7 @@ async function PathContent({ params }: { params: Promise<{ pathSlug: string }> }
                       <li key={course.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 flex-col gap-1">
                           <Link
-                            href={`/courses/${course.slug}`}
+                            href={routes.course(course.slug)}
                             className="font-medium text-foreground underline-offset-4 hover:underline"
                           >
                             {course.title}
