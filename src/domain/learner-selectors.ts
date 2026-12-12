@@ -12,6 +12,7 @@ import {
   getCompletedLessonIds,
   type Progress,
 } from "./progress";
+import { getResumeLesson } from "./resume";
 
 import type {
   ActivityType,
@@ -106,23 +107,14 @@ export function getContinueLearning(
   const top = candidates[0];
   if (!top) return null;
 
-  let resume: Lesson | undefined;
-  let resumeVisitedAt = Number.NEGATIVE_INFINITY;
-  for (const entry of state.lessonProgress) {
-    if (entry.completedAt !== null) continue;
-    const lesson = index.lessonById.get(entry.lessonId);
-    if (!lesson || lesson.courseId !== top.course.id) continue;
-    const visitedAt = Date.parse(entry.lastVisitedAt);
-    if (visitedAt > resumeVisitedAt) {
-      resume = lesson;
-      resumeVisitedAt = visitedAt;
-    }
-  }
-
-  const next = top.nextLessonId ? index.lessonById.get(top.nextLessonId) : undefined;
-  const lesson = resume ?? next;
-  if (!lesson) return null;
-  return { course: top.course, lesson, progress: top.progress, isResume: resume !== undefined };
+  const target = getResumeLesson(index, state, top.course);
+  if (!target) return null;
+  return {
+    course: top.course,
+    lesson: target.lesson,
+    progress: top.progress,
+    isResume: target.isResume,
+  };
 }
 
 export interface LearnerMetrics {
