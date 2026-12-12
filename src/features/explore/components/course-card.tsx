@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CardTitle } from "@/components/ui/card";
 
 import { formatDuration, pluralize } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import type { Course } from "@/domain/types";
 
 import { DIFFICULTY_LABELS } from "../utils/labels";
@@ -29,7 +30,7 @@ export function CourseCard({ course, categoryName, lessonCount }: CourseCardProp
           <p className="text-xs font-medium text-foreground-secondary">{categoryName}</p>
           <CardTitle as="h3">
             <Link
-              href={`/courses/${course.slug}`}
+              href={routes.course(course.slug)}
               className="after:absolute after:inset-0 focus-visible:outline-none"
             >
               {course.title}

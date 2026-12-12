@@ -1,10 +1,18 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import type { CurriculumModule } from "@/domain/curriculum";
 import { formatDuration, pluralize } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import { LESSON_TYPE_LABELS } from "../utils/labels";
 
 
-export function CourseCurriculum({ modules }: { modules: readonly CurriculumModule[] }) {
+export function CourseCurriculum({
+  modules,
+  courseSlug,
+}: {
+  modules: readonly CurriculumModule[];
+  courseSlug: string;
+}) {
   return (
     <ol className="flex flex-col gap-4">
       {modules.map(({ module, lessons, estimatedMinutes }) => (
@@ -25,7 +33,14 @@ export function CourseCurriculum({ modules }: { modules: readonly CurriculumModu
                   {module.order}.{lesson.order}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <p className="text-sm font-medium text-foreground">{lesson.title}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    <Link
+                      href={routes.lesson(courseSlug, lesson.id)}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {lesson.title}
+                    </Link>
+                  </p>
                   <p className="text-sm text-foreground-secondary">{lesson.summary}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">

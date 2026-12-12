@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/date";
 import { pluralize } from "@/lib/format";
+import { routes } from "@/lib/routes";
 
 import type { CourseStatus, EnrolledCourseSummary } from "@/domain/learner-selectors";
 
@@ -20,14 +21,15 @@ const STATUS_BADGES: Record<CourseStatus, { label: string; variant: BadgeVariant
 interface EnrolledCourseCardProps {
   summary: EnrolledCourseSummary;
   categoryName: string;
-  nextLessonTitle: string | null;
+  /** The lesson "Continue" opens, or null when the course is finished. */
+  resume: { lessonId: string; lessonTitle: string } | null;
   now: Date;
 }
 
-/** The action opens the course page; it becomes "Continue" once the lesson player exists. */
-export function EnrolledCourseCard({ summary, categoryName, nextLessonTitle, now }: EnrolledCourseCardProps) {
+export function EnrolledCourseCard({ summary, categoryName, resume, now }: EnrolledCourseCardProps) {
   const { course, progress, status, lastActivityAt, enrolledAt } = summary;
   const badge = STATUS_BADGES[status];
+  const primaryLabel = status === "not-started" ? "Start course" : status === "in-progress" ? "Continue" : null;
   const activityText =
     status === "not-started"
       ? `Enrolled ${formatShortDate(enrolledAt, now)}`
@@ -53,18 +55,29 @@ export function EnrolledCourseCard({ summary, categoryName, nextLessonTitle, now
       </div>
 
       <div className="flex flex-col gap-1 text-sm text-foreground-secondary">
-        {nextLessonTitle && <p>Next: {nextLessonTitle}</p>}
+        {resume && <p>Next: {resume.lessonTitle}</p>}
         <p>{activityText}</p>
       </div>
 
-      <Link
-        href={`/courses/${course.slug}`}
-        // Several cards say "View course", so the name carries the course title.
-        aria-label={`View course: ${course.title}`}
-        className={cn(buttonVariants({ variant: "secondary" }), "mt-auto self-start")}
-      >
-        View course
-      </Link>
+      {/* Several cards share these labels, so each name carries the course title. */}
+      <div className="mt-auto flex flex-wrap gap-2">
+        {resume && primaryLabel && (
+          <Link
+            href={routes.lesson(course.slug, resume.lessonId)}
+            aria-label={`${primaryLabel}: ${course.title}`}
+            className={buttonVariants()}
+          >
+            {primaryLabel}
+          </Link>
+        )}
+        <Link
+          href={routes.course(course.slug)}
+          aria-label={`View course: ${course.title}`}
+          className={buttonVariants({ variant: "secondary" })}
+        >
+          View course
+        </Link>
+      </div>
     </Card>
   );
 }

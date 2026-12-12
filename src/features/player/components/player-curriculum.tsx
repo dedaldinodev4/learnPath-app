@@ -6,6 +6,7 @@ import { Circle, CircleCheck } from "lucide-react";
 import { useLearnerState } from "@/features/learner/utils/use-learner";
 import { LessonGroupProgress } from "@/features/paths/components/lesson-group-progress";
 import { cn } from "@/lib/cn";
+import { routes } from "@/lib/routes";
 import type { LessonId } from "@/domain/types";
 
 export interface CurriculumNavModule {
@@ -50,7 +51,7 @@ export function PlayerCurriculum({ courseSlug, courseTitle, currentLessonId, mod
                 return (
                   <li key={lesson.id}>
                     <Link
-                      href={`/learn/${courseSlug}/${lesson.id}`}
+                      href={routes.lesson(courseSlug, lesson.id)}
                       aria-current={isCurrent ? "page" : undefined}
                       aria-label={`${number} ${lesson.title}${isDone ? ", completed" : ""}`}
                       className={cn(

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { routes } from "@/lib/routes";
 import { cn } from "@/lib/cn";
 import type { LessonNavigation } from "@/features/player/domain/lesson-navigation";
 
@@ -19,7 +20,7 @@ export function LessonPager({ courseSlug, navigation }: LessonPagerProps) {
   return (
     <nav aria-label="Lesson navigation" className="grid gap-4 sm:grid-cols-2">
       {previous ? (
-        <Link href={`/learn/${courseSlug}/${previous.id}`} className={linkClass}>
+        <Link href={routes.lesson(courseSlug, previous.id)} className={linkClass}>
           <span className="flex items-center gap-1 text-sm text-foreground-secondary">
             <ChevronLeft className="size-4" aria-hidden="true" />
             Previous lesson
@@ -31,7 +32,7 @@ export function LessonPager({ courseSlug, navigation }: LessonPagerProps) {
       )}
 
       {next ? (
-        <Link href={`/learn/${courseSlug}/${next.id}`} className={cn(linkClass, "sm:items-end sm:text-right")}>
+        <Link href={routes.lesson(courseSlug, next.id)} className={cn(linkClass, "sm:items-end sm:text-right")}>
           <span className="flex items-center gap-1 text-sm text-foreground-secondary">
             Next lesson
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -39,7 +40,7 @@ export function LessonPager({ courseSlug, navigation }: LessonPagerProps) {
           <span className="font-medium text-foreground">{next.title}</span>
         </Link>
       ) : (
-        <Link href={`/courses/${courseSlug}`} className={cn(linkClass, "sm:items-end sm:text-right")}>
+        <Link href={routes.course(courseSlug)} className={cn(linkClass, "sm:items-end sm:text-right")}>
           <span className="text-sm text-foreground-secondary">You reached the end</span>
           <span className="font-medium text-foreground">Back to the course</span>
         </Link>

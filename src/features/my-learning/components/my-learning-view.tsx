@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { catalogIndex } from "@/data/catalog";
 import { getEnrolledCourseSummaries } from "@/domain/learner-selectors";
+import { getResumeLesson } from "@/domain/resume";
 
 import {
   MY_LEARNING_VIEWS,
@@ -127,20 +128,19 @@ export function MyLearningView() {
         )
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((summary) => (
-            <li key={summary.course.id}>
-              <EnrolledCourseCard
-                summary={summary}
-                categoryName={catalogIndex.categoryById.get(summary.course.categoryId)?.name ?? ""}
-                nextLessonTitle={
-                  summary.nextLessonId
-                    ? (catalogIndex.lessonById.get(summary.nextLessonId)?.title ?? null)
-                    : null
-                }
-                now={now}
-              />
-            </li>
-          ))}
+          {shown.map((summary) => {
+            const target = getResumeLesson(catalogIndex, state, summary.course);
+            return (
+              <li key={summary.course.id}>
+                <EnrolledCourseCard
+                  summary={summary}
+                  categoryName={catalogIndex.categoryById.get(summary.course.categoryId)?.name ?? ""}
+                  resume={target ? { lessonId: target.lesson.id, lessonTitle: target.lesson.title } : null}
+                  now={now}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

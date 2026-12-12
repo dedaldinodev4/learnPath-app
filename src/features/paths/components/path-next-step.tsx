@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 
+import { routes } from "@/lib/routes";
 import { catalogIndex } from "@/data/catalog";
 import { getPathProgress } from "@/domain/path-progress";
 import type { PathId } from "@/domain/types";
@@ -40,6 +41,8 @@ export function PathNextStep({ pathId }: { pathId: PathId }) {
     );
   }
 
+  const action = isStarted ? "Continue path" : "Start path";
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
@@ -48,11 +51,11 @@ export function PathNextStep({ pathId }: { pathId: PathId }) {
         <p className="text-sm text-foreground-secondary">{next.lesson.title}</p>
       </div>
       <Link
-        href={`/courses/${next.course.slug}`}
-        aria-label={`View course: ${next.course.title}`}
+        href={routes.lesson(next.course.slug, next.lesson.id)}
+        aria-label={`${action}: ${next.course.title}, ${next.lesson.title}`}
         className={cn(buttonVariants(), "self-start")}
       >
-        View course
+        {action}
       </Link>
     </div>
   );
