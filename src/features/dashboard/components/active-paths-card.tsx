@@ -1,8 +1,9 @@
+import Link from "next/link";
+
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { ActivePath } from "@/domain/learner-selectors";
 
-/** Paths are not links yet; the Paths pages arrive in Phase 4. */
 export function ActivePathsCard({ paths }: { paths: readonly ActivePath[] }) {
   return (
     <Card className="flex flex-col gap-4" aria-labelledby="paths-heading">
@@ -17,7 +18,12 @@ export function ActivePathsCard({ paths }: { paths: readonly ActivePath[] }) {
         <ul className="flex flex-col gap-5">
           {paths.map(({ path, progress, next }) => (
             <li key={path.id} className="flex flex-col gap-2">
-              <p className="font-medium text-foreground">{path.title}</p>
+              <Link
+                href={`/paths/${path.slug}`}
+                className="self-start font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {path.title}
+              </Link>
               <Progress label={`${path.title} progress`} value={progress.percent} showValue />
               {next && (
                 <p className="text-sm text-foreground-secondary">
